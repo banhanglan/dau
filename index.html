@@ -79,6 +79,18 @@
             const [inputQty, setInputQty] = useState(1);
             const [inputNote, setInputNote] = useState('');
 
+            // Modals thêm khách hàng & sản phẩm mới
+            const [showAddCustomer, setShowAddCustomer] = useState(false);
+            const [newCustName, setNewCustName] = useState('');
+            const [newCustNote, setNewCustNote] = useState('');
+
+            const [showAddProduct, setShowAddProduct] = useState(false);
+            const [newProdName, setNewProdName] = useState('');
+            const [newProdPrice, setNewProdPrice] = useState('');
+            const [newProdTL, setNewProdTL] = useState('');
+            const [newProdKM, setNewProdKM] = useState('');
+            const [newProdUudiem, setNewProdUudiem] = useState('');
+
             const receiptRef = useRef(null);
             const cartEndRef = useRef(null);
 
@@ -152,6 +164,78 @@
                 setConsultingItem(null);
             };
 
+            const handleAddCustomer = async () => {
+                if (!newCustName.trim()) return;
+                setLoading(true);
+                const customerObj = {
+                    name: newCustName.trim(),
+                    note: newCustNote.trim()
+                };
+
+                // Cập nhật giao diện ngay lập tức
+                setCloudData(prev => ({
+                    ...prev,
+                    customers: [customerObj, ...prev.customers]
+                }));
+                setCustomer(customerObj.name);
+                setOrderNote(customerObj.note);
+
+                // Đồng bộ Sheets nếu có URL
+                if (sheetUrl) {
+                    try {
+                        await fetch(sheetUrl, { 
+                            method: 'POST', 
+                            mode: 'no-cors', 
+                            body: JSON.stringify({ action: 'addCustomer', ...customerObj }) 
+                        });
+                    } catch (e) { console.error(e); }
+                }
+
+                // Reset form
+                setNewCustName('');
+                setNewCustNote('');
+                setShowAddCustomer(false);
+                setLoading(false);
+            };
+
+            const handleAddProduct = async () => {
+                if (!newProdName.trim() || !newProdPrice) return;
+                setLoading(true);
+                const productObj = {
+                    name: newProdName.trim(),
+                    price: parseFloat(newProdPrice) || 0,
+                    TL: newProdTL.trim(),
+                    KM: newProdKM.trim(),
+                    uudiem: newProdUudiem.trim()
+                };
+
+                // Cập nhật giao diện ngay lập tức
+                setCloudData(prev => ({
+                    ...prev,
+                    products: [productObj, ...prev.products]
+                }));
+
+                // Đồng bộ Sheets nếu có URL
+                if (sheetUrl) {
+                    try {
+                        await fetch(sheetUrl, { 
+                            method: 'POST', 
+                            mode: 'no-cors', 
+                            body: JSON.stringify({ action: 'addProduct', ...productObj }) 
+                        });
+                    } catch (e) { console.error(e); }
+                }
+
+                // Reset form
+                setNewProdName('');
+                setNewProdPrice('');
+                setNewProdTL('');
+                setNewProdKM('');
+                setNewProdUudiem('');
+                setShowAddProduct(false);
+                setLoading(false);
+            };
+
             const saveOrder = async () => {
                 if (!sheetUrl || cart.length === 0) return;
                 setLoading(true);
@@ -223,9 +307,19 @@
                     <main className="flex-1 overflow-y-auto p-4 pb-48 no-scrollbar scroll-smooth">
                         {view === 'pos' && (
                             <div className="space-y-4 animate-up">
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-4 flex items-center text-slate-400"><SearchIcon /></div>
-                                    <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm" placeholder="Tìm tên khách hàng..." value={custSearch} onChange={e => setCustSearch(e.target.value)} />
+                                {/* Tìm kiếm & Thêm Khách hàng */}
+                                <div className="flex gap-2">
+                                    <div className="relative flex-1">
+                                        <div className="absolute inset-y-0 left-4 flex items-center text-slate-400"><SearchIcon /></div>
+                                        <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm" placeholder="Tìm tên khách hàng..." value={custSearch} onChange={e => setCustSearch(e.target.value)} />
+                                    </div>
+                                    <button 
+                                        onClick={() => setShowAddCustomer(true)} 
+                                        title="Thêm khách hàng"
+                                        className="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow-sm active:scale-95 transition"
+                                    >
+                                        +
+                                    </button>
                                 </div>
                                 
                                 {filteredCustomers.length > 0 && (
@@ -253,9 +347,18 @@
                                 </div>
 
                                 <div className="space-y-3 pt-2">
+                                    {/* Tiêu đề & Nút Thêm Sản phẩm */}
                                     <div className="flex justify-between items-center px-1">
                                         <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sản phẩm tại cửa hàng</div>
-                                        {consultMode && <span className="text-[9px] font-bold text-blue-800 animate-pulse italic">Chế độ xem ưu điểm đang bật</span>}
+                                        <div className="flex items-center gap-2">
+                                            {consultMode && <span className="text-[9px] font-bold text-blue-800 animate-pulse italic">Chế độ xem ưu điểm đang bật</span>}
+                                            <button 
+                                                onClick={() => setShowAddProduct(true)}
+                                                className="flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-950 rounded-full text-[10px] font-black uppercase tracking-tighter border border-blue-200 active:scale-95 transition"
+                                            >
+                                                + Thêm SP
+                                            </button>
+                                        </div>
                                     </div>
                                     
                                     <div className="relative">
@@ -343,7 +446,7 @@
                         <button onClick={() => setView('settings')} className={`flex flex-col items-center ${view === 'settings' ? 'active-tab' : 'text-slate-400'}`}>⚙️<span className="text-[9px] font-bold mt-1 uppercase">Cài đặt</span></button>
                     </nav>
 
-                    {view === 'pos' && cart.length > 0 && !selectingItem && !consultingItem && (
+                    {view === 'pos' && cart.length > 0 && !selectingItem && !consultingItem && !showAddCustomer && !showAddProduct && (
                         <div className="fixed bottom-28 inset-x-5 z-40 animate-up">
                             <button onClick={saveOrder} className="w-full bg-blue-900 text-white p-5 rounded-[24px] shadow-2xl flex justify-between items-center active:scale-95 transition ring-4 ring-white">
                                 <div className="text-left">
@@ -352,6 +455,128 @@
                                 </div>
                                 <div className="bg-white/20 px-6 py-2.5 rounded-full font-bold text-[11px] uppercase tracking-widest">XUẤT BILL ➔</div>
                             </button>
+                        </div>
+                    )}
+
+                    {/* MODAL THÊM KHÁCH HÀNG MỚI */}
+                    {showAddCustomer && (
+                        <div className="fixed inset-0 bg-black/60 z-[130] flex items-end p-4 backdrop-blur-sm">
+                            <div className="bg-white w-full max-h-[85vh] overflow-y-auto p-7 rounded-t-[40px] space-y-6 animate-up shadow-2xl no-scrollbar">
+                                <div className="text-center">
+                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Thêm Mới</div>
+                                    <h3 className="text-xl font-black text-slate-800 uppercase">Khách Hàng</h3>
+                                </div>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Tên khách hàng (*)</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            placeholder="Nhập tên khách hàng..." 
+                                            value={newCustName} 
+                                            onChange={e => setNewCustName(e.target.value)} 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ghi chú (Địa chỉ, Số điện thoại...)</label>
+                                        <textarea 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300 min-h-[100px] resize-none" 
+                                            placeholder="Địa chỉ giao hàng, SĐT hoặc ghi chú khác..." 
+                                            value={newCustNote} 
+                                            onChange={e => setNewCustNote(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-2">
+                                    <button onClick={() => { setShowAddCustomer(false); setNewCustName(''); setNewCustNote(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase">Hủy</button>
+                                    <button 
+                                        onClick={handleAddCustomer} 
+                                        disabled={!newCustName.trim()}
+                                        className={`flex-[2] py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] shadow-xl transition-all ${newCustName.trim() ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                    >
+                                        Xác nhận Thêm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MODAL THÊM SẢN PHẨM MỚI */}
+                    {showAddProduct && (
+                        <div className="fixed inset-0 bg-black/60 z-[130] flex items-end p-4 backdrop-blur-sm">
+                            <div className="bg-white w-full max-h-[85vh] overflow-y-auto p-7 rounded-t-[40px] space-y-5 animate-up shadow-2xl no-scrollbar">
+                                <div className="text-center">
+                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Thêm Mới</div>
+                                    <h3 className="text-xl font-black text-slate-800 uppercase">Sản Phẩm</h3>
+                                </div>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Tên sản phẩm (*)</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            placeholder="Nhập tên sản phẩm..." 
+                                            value={newProdName} 
+                                            onChange={e => setNewProdName(e.target.value)} 
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Đơn giá (*)</label>
+                                            <input 
+                                                type="number" 
+                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                                placeholder="Ví dụ: 150000" 
+                                                value={newProdPrice} 
+                                                onChange={e => setNewProdPrice(e.target.value)} 
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Trọng lượng (TL)</label>
+                                            <input 
+                                                type="text" 
+                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                                placeholder="Ví dụ: Chai 500ml" 
+                                                value={newProdTL} 
+                                                onChange={e => setNewProdTL(e.target.value)} 
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Khuyến mãi (KM) / Ghi chú nhanh</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            placeholder="Ví dụ: Mua 5 tặng 1" 
+                                            value={newProdKM} 
+                                            onChange={e => setNewProdKM(e.target.value)} 
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ưu điểm sản phẩm (Dành cho Chế độ tư vấn)</label>
+                                        <textarea 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300 min-h-[80px] resize-none" 
+                                            placeholder="Lý do khách hàng nên chọn mua sản phẩm này..." 
+                                            value={newProdUudiem} 
+                                            onChange={e => setNewProdUudiem(e.target.value)} 
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-2">
+                                    <button onClick={() => { setShowAddProduct(false); setNewProdName(''); setNewProdPrice(''); setNewProdTL(''); setNewProdKM(''); setNewProdUudiem(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase">Hủy</button>
+                                    <button 
+                                        onClick={handleAddProduct} 
+                                        disabled={!newProdName.trim() || !newProdPrice}
+                                        className={`flex-[2] py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] shadow-xl transition-all ${newProdName.trim() && newProdPrice ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                    >
+                                        Xác nhận Thêm
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )}
 
