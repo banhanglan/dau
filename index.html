@@ -3,63 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title> LAN - BÌNH THUẬN </title>
+    <title> LAN - BÌNH THUẬN POS </title>
+    <!-- Tailwind CSS dựng giao diện -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM từ CDN chính thức -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Trình biên dịch Babel Standalone -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- html2canvas xuất ảnh hóa đơn sắc nét -->
     <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts Quicksand sang trọng -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
     <style>
         body { 
             font-family: 'Quicksand', sans-serif; 
-            background: #f1f5f9; 
+            background: #f8fafc; 
             overscroll-behavior-y: contain;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        .glass-card { background: white; border-radius: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-        .active-tab { color: #1e3a8a; transform: translateY(-4px); }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        .animate-up { animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .glass-card { 
+            background: white; 
+            border-radius: 24px; 
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04); 
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .active-tab { 
+            color: #1e3a8a; 
+            transform: translateY(-2px); 
+            font-weight: 900;
+        }
+        .no-scrollbar::-webkit-scrollbar { 
+            display: none; 
+        }
+        @keyframes slideUp { 
+            from { transform: translateY(100%); opacity: 0; } 
+            to { transform: translateY(0); opacity: 1; } 
+        }
+        .animate-up { 
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
         
+        /* Container hóa đơn thiết kế khổ rộng độ phân giải cao phục vụ lưu ảnh sắc nét */
         .bill-container {
-            width: 800px;
-            background: white;
-            padding: 40px;
-            color: #1e293b;
+            width: 750px;
+            background: #ffffff;
+            padding: 45px;
+            color: #0f172a;
             position: relative;
-            border: 15px solid #1e3a8a;
+            border: 16px solid #1e3a8a;
             outline: 2px solid #1e3a8a;
-            outline-offset: -20px;
+            outline-offset: -22px;
         }
         .bill-navy { color: #1e3a8a; }
         .bill-border-navy { border-color: #1e3a8a; }
         .pre-wrap { white-space: pre-wrap; word-break: break-word; }
         
-        /* Chế độ tư vấn */
-        .consult-active { border-color: #1e3a8a; background-color: #eff6ff; }
-        .pulse-consult { animation: pulse 2s infinite; }
+        .pulse-consult { 
+            animation: pulse 1.8s infinite; 
+        }
         @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(30, 58, 138, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(30, 58, 138, 0); }
             100% { box-shadow: 0 0 0 0 rgba(30, 58, 138, 0); }
         }
     </style>
+
+    <script>
+        Babel.registerPreset("custom-react", {
+            presets: [
+                [Babel.availablePresets["react"], { runtime: "classic" }]
+            ]
+        });
+    </script>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800">
     <div id="root"></div>
-    <script type="text/babel">
+
+    <!-- Sử dụng bộ presets đã đăng ký ở trên để thông dịch JSX mà không gây xung đột module -->
+    <script type="text/babel" data-presets="custom-react">
         const { useState, useEffect, useRef, useMemo } = React;
 
+        // Biểu tượng SVG tối ưu hóa giao diện di động
         const SearchIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>;
-        const HomeIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>;
-        const ChartIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>;
-        const StarIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+        const HomeIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>;
+        const ChartIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>;
+        const StarIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
+        const TrashIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="inline mr-1"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>;
+
+        const defaultProducts = [
+            { name: "Thanh long sấy dẻo thượng hạng", price: 120000, TL: "Hộp 250g", KM: "Mua 3 tặng 1", uudiem: "Sản phẩm sấy lạnh organic giữ nguyên màu đỏ tự nhiên, dẻo ngọt đậm đà, giàu chất xơ và Vitamin C hỗ trợ tiêu hóa." },
+            { name: "Nước mắm nhỉ cá cơm Phan Thiết", price: 85000, TL: "Chai thủy tinh 500ml", KM: "Giảm 5% khi mua từ 6 chai", uudiem: "Ủ chượp thủ công truyền thống 12 tháng từ cá cơm than béo mập muối hạt tinh khiết. Vị ngọt hậu tự nhiên tuyệt hảo." },
+            { name: "Mực khô một nắng Phan Thiết", price: 420000, TL: "Gói 500g (size 6-8 con)", KM: "Đặc sản làm quà cao cấp", uudiem: "Mực ống câu xẻ ngay tại ghe, phơi qua chuẩn một nắng giòn dai, nướng lên thơm lừng, thịt dầy ngọt đậm." },
+            { name: "Rượu vang Thanh Long Đỏ", price: 290000, TL: "Chai 750ml", KM: "Kèm túi xách sang trọng", uudiem: "Lên men tự nhiên từ nước ép thanh long ruột đỏ tươi ngon Bình Thuận. Thơm nồng nàn, hậu vị mượt tốt cho tim mạch." },
+            { name: "Mủ trôm nguyên chất Tuy Phong", price: 95000, TL: "Hộp 300g dạng viên", KM: "", uudiem: "Khai thác trực tiếp từ cây trôm Tuy Phong, giúp thanh nhiệt cơ thể cực kỳ nhanh chóng, thải độc tố và dưỡng da sáng khỏe." }
+        ];
+
+        const defaultCustomers = [
+            { name: "Khách lẻ tại quầy", note: "Khách mua trực tiếp" },
+            { name: "Chị Vy Phan Thiết", note: "Khách quen - 0918.234.567 - Giao chung cư Hùng Vương lầu 3" },
+            { name: "Anh Hùng Mũi Né", note: "Khách sỉ đại lý du lịch - Áp dụng chiết khấu 10% khi xuất hóa đơn sỉ" },
+            { name: "Cô Hoa Hàm Tân", note: "Khách mua làm quà tặng gia đình - Đóng thùng xốp kỹ càng" }
+        ];
+
+        const defaultSales = [
+            {
+                id: "HD881023",
+                customer: "Chị Vy Phan Thiết",
+                note: "Khách quen - Giao chung cư Hùng Vương lầu 3",
+                date: new Date(Date.now() - 3600000 * 3).toISOString(),
+                total: 445000,
+                details: "Thanh long sấy dẻo thượng hạng (x3) [Giá:120000] [TL:Hộp 250g] [Ghi chú:Đóng hộp quà], Nước mắm nhỉ cá cơm Phan Thiết (x1) [Giá:85000] [TL:Chai thủy tinh 500ml] [Ghi chú:]"
+            }
+        ];
 
         function App() {
             const [view, setView] = useState('pos');
             const [cart, setCart] = useState([]);
-            const [customer, setCustomer] = useState('Khách lẻ');
+            const [customer, setCustomer] = useState('Khách lẻ tại quầy');
             const [orderNote, setOrderNote] = useState('');
             const [custSearch, setCustSearch] = useState('');
             const [prodSearch, setProdSearch] = useState('');
@@ -69,6 +132,9 @@
             const [showBill, setShowBill] = useState(false);
             const [billImg, setBillImg] = useState(null);
             const [previewData, setPreviewData] = useState(null);
+            
+            // Hệ thống Toast thông báo thay thế alert() tránh treo trình duyệt
+            const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
             
             // Chế độ Tư vấn
             const [consultMode, setConsultMode] = useState(false);
@@ -94,7 +160,28 @@
             const receiptRef = useRef(null);
             const cartEndRef = useRef(null);
 
-            useEffect(() => { if (sheetUrl) fetchData(); }, []);
+            useEffect(() => {
+                const localProducts = localStorage.getItem('KC_POS_PRODUCTS');
+                const localCustomers = localStorage.getItem('KC_POS_CUSTOMERS');
+                const localSales = localStorage.getItem('KC_POS_SALES');
+
+                setCloudData({
+                    products: localProducts ? JSON.parse(localProducts) : defaultProducts,
+                    customers: localCustomers ? JSON.parse(localCustomers) : defaultCustomers,
+                    sales: localSales ? JSON.parse(localSales) : defaultSales
+                });
+
+                if (sheetUrl) {
+                    fetchData();
+                }
+            }, []);
+
+            const showToastMessage = (message, type = 'success') => {
+                setToast({ show: true, message, type });
+                setTimeout(() => {
+                    setToast(prev => ({ ...prev, show: false }));
+                }, 3500);
+            };
 
             const fetchData = async () => {
                 if (!sheetUrl) return;
@@ -102,8 +189,23 @@
                 try {
                     const res = await fetch(`${sheetUrl}?action=getData&_t=${Date.now()}`);
                     const data = await res.json();
-                    setCloudData(data);
-                } catch (e) { console.error(e); }
+                    
+                    if (data && (data.products || data.customers || data.sales)) {
+                        const sanitizedData = {
+                            products: data.products || defaultProducts,
+                            customers: data.customers || defaultCustomers,
+                            sales: data.sales || defaultSales
+                        };
+                        setCloudData(sanitizedData);
+                        localStorage.setItem('KC_POS_PRODUCTS', JSON.stringify(sanitizedData.products));
+                        localStorage.setItem('KC_POS_CUSTOMERS', JSON.stringify(sanitizedData.customers));
+                        localStorage.setItem('KC_POS_SALES', JSON.stringify(sanitizedData.sales));
+                        showToastMessage("Đồng bộ dữ liệu thành công từ Google Sheets!");
+                    }
+                } catch (e) { 
+                    console.error(e);
+                    showToastMessage("Không thể đồng bộ. Đang sử dụng dữ liệu offline trên thiết bị!", "warning");
+                }
                 setLoading(false);
             };
 
@@ -149,6 +251,7 @@
                         note: inputNote
                     };
                     setCart(newCart);
+                    showToastMessage("Đã cập nhật số lượng trong giỏ hàng!");
                 } else {
                     setCart([...cart, { 
                         ...selectingItem, 
@@ -158,10 +261,20 @@
                         id: Date.now(),
                         tl: selectingItem.TL || selectingItem.tl || ''
                     }]);
+                    showToastMessage("Đã thêm thành công vào giỏ hàng!");
                     setTimeout(() => cartEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
                 }
                 setSelectingItem(null);
                 setConsultingItem(null);
+            };
+
+            const handleRemoveFromCart = () => {
+                if (isEditing && selectingItem) {
+                    const newCart = cart.filter((_, idx) => idx !== selectingItem.cartIndex);
+                    setCart(newCart);
+                    setSelectingItem(null);
+                    showToastMessage("Đã loại bỏ sản phẩm khỏi đơn!", "warning");
+                }
             };
 
             const handleAddCustomer = async () => {
@@ -172,15 +285,15 @@
                     note: newCustNote.trim()
                 };
 
-                // Cập nhật giao diện ngay lập tức
+                const updatedCustomers = [customerObj, ...cloudData.customers];
                 setCloudData(prev => ({
                     ...prev,
-                    customers: [customerObj, ...prev.customers]
+                    customers: updatedCustomers
                 }));
+                localStorage.setItem('KC_POS_CUSTOMERS', JSON.stringify(updatedCustomers));
                 setCustomer(customerObj.name);
                 setOrderNote(customerObj.note);
 
-                // Đồng bộ Sheets nếu có URL
                 if (sheetUrl) {
                     try {
                         await fetch(sheetUrl, { 
@@ -188,10 +301,15 @@
                             mode: 'no-cors', 
                             body: JSON.stringify({ action: 'addCustomer', ...customerObj }) 
                         });
-                    } catch (e) { console.error(e); }
+                        showToastMessage("Đã thêm & đồng bộ đám mây thành công!");
+                    } catch (e) { 
+                        console.error(e); 
+                        showToastMessage("Đã lưu nội bộ (Đồng bộ Google Sheets thất bại)!", "warning");
+                    }
+                } else {
+                    showToastMessage("Đã thêm thành công khách hàng cục bộ!");
                 }
 
-                // Reset form
                 setNewCustName('');
                 setNewCustNote('');
                 setShowAddCustomer(false);
@@ -209,13 +327,13 @@
                     uudiem: newProdUudiem.trim()
                 };
 
-                // Cập nhật giao diện ngay lập tức
+                const updatedProducts = [productObj, ...cloudData.products];
                 setCloudData(prev => ({
                     ...prev,
-                    products: [productObj, ...prev.products]
+                    products: updatedProducts
                 }));
+                localStorage.setItem('KC_POS_PRODUCTS', JSON.stringify(updatedProducts));
 
-                // Đồng bộ Sheets nếu có URL
                 if (sheetUrl) {
                     try {
                         await fetch(sheetUrl, { 
@@ -223,10 +341,15 @@
                             mode: 'no-cors', 
                             body: JSON.stringify({ action: 'addProduct', ...productObj }) 
                         });
-                    } catch (e) { console.error(e); }
+                        showToastMessage("Đã thêm & đồng bộ sản phẩm mới!");
+                    } catch (e) { 
+                        console.error(e); 
+                        showToastMessage("Đã lưu nội bộ (Đồng bộ đám mây lỗi)!", "warning");
+                    }
+                } else {
+                    showToastMessage("Đã thêm sản phẩm mới vào bộ nhớ máy!");
                 }
 
-                // Reset form
                 setNewProdName('');
                 setNewProdPrice('');
                 setNewProdTL('');
@@ -237,23 +360,72 @@
             };
 
             const saveOrder = async () => {
-                if (!sheetUrl || cart.length === 0) return;
+                if (cart.length === 0) return;
                 setLoading(true);
-                const total = cart.reduce((acc, i) => acc + (i.appliedPrice * i.qty), 0);
-                const details = cart.map(i => `${i.name} (x${i.qty}) [Giá:${i.appliedPrice}] [TL:${i.tl || ''}] [Ghi chú:${i.note || ''}]`).join(', ');
-                const orderData = { action: 'saveOrder', customer, note: orderNote, total, details };
                 
-                try {
-                    await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(orderData) });
-                    setShowBill(true);
-                    setTimeout(async () => {
-                        if (receiptRef.current) {
-                            const canvas = await html2canvas(receiptRef.current, { scale: 2 });
+                const total = cart.reduce((acc, i) => acc + (Number(i.appliedPrice) * Number(i.qty)), 0);
+                const details = cart.map(i => `${i.name} (x${i.qty}) [Giá:${i.appliedPrice}] [TL:${i.tl || ''}] [Ghi chú:${i.note || ''}]`).join(', ');
+                
+                const newSaleObj = {
+                    id: 'HD' + Date.now().toString().slice(-8),
+                    customer: customer,
+                    note: orderNote || '',
+                    date: new Date().toISOString(),
+                    total: total,
+                    details: details
+                };
+
+                const updatedSales = [newSaleObj, ...cloudData.sales];
+                setCloudData(prev => ({ ...prev, sales: updatedSales }));
+                localStorage.setItem('KC_POS_SALES', JSON.stringify(updatedSales));
+
+                let syncSucceeded = true;
+                if (sheetUrl) {
+                    try {
+                        const orderData = { action: 'saveOrder', customer, note: orderNote, total, details };
+                        await fetch(sheetUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(orderData) });
+                    } catch (e) { 
+                        console.error(e);
+                        syncSucceeded = false;
+                    }
+                }
+
+                setShowBill(true);
+                
+                setTimeout(async () => {
+                    if (receiptRef.current) {
+                        try {
+                            const canvas = await html2canvas(receiptRef.current, { 
+                                scale: 2,
+                                useCORS: true,
+                                allowTaint: true,
+                                logging: false,
+                                backgroundColor: '#ffffff'
+                            });
                             setBillImg(canvas.toDataURL('image/png'));
+                            if (syncSucceeded) {
+                                showToastMessage("Đã lưu đơn và đồng bộ Google Sheets thành công!");
+                            } else {
+                                showToastMessage("Đã lưu hóa đơn offline cục bộ!", "warning");
+                            }
+                        } catch (err) {
+                            console.error("Lỗi vẽ canvas: ", err);
+                            showToastMessage("Không thể xuất bản ảnh hóa đơn điện tử!", "error");
                         }
-                        setLoading(false);
-                    }, 1000);
-                } catch (e) { alert("Lỗi lưu đơn!"); setLoading(false); }
+                    }
+                    setLoading(false);
+                }, 1200);
+            };
+
+            const downloadInvoiceImg = () => {
+                if (!billImg) return;
+                const link = document.createElement('a');
+                link.download = `${previewData ? previewData.id : 'HD-' + Date.now().toString().slice(-6)}.png`;
+                link.href = billImg;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToastMessage("Đã tải tệp ảnh PNG của hóa đơn!");
             };
 
             const handleViewHistory = (sale) => {
@@ -268,55 +440,91 @@
                 });
 
                 setPreviewData({
-                    customer: sale.customer || sale['Khách hàng'],
+                    customer: sale.customer || sale['Khách hàng'] || 'Khách lẻ',
                     note: sale.note || sale['Ghi chú'] || '',
                     date: new Date(sale.date || sale['Ngày']).toLocaleString('vi-VN'),
-                    total: sale.total || sale['Tổng'],
+                    total: sale.total || sale['Tổng'] || 0,
                     items: items,
-                    id: 'HD' + Date.now().toString().slice(-8)
+                    id: sale.id || 'HD' + Date.now().toString().slice(-8)
                 });
+                
                 setShowBill(true);
+                
                 setTimeout(async () => {
                     if (receiptRef.current) {
-                        const canvas = await html2canvas(receiptRef.current, { scale: 2 });
-                        setBillImg(canvas.toDataURL('image/png'));
+                        try {
+                            const canvas = await html2canvas(receiptRef.current, { 
+                                scale: 2,
+                                useCORS: true,
+                                allowTaint: true,
+                                backgroundColor: '#ffffff'
+                            });
+                            setBillImg(canvas.toDataURL('image/png'));
+                        } catch (err) {
+                            console.error("Lỗi render đơn cũ: ", err);
+                        }
                     }
                     setLoading(false);
-                }, 800);
+                }, 1000);
             };
 
             return (
-                <div className="max-w-md mx-auto h-screen flex flex-col relative overflow-hidden bg-slate-50">
+                <div className="max-w-md mx-auto h-screen flex flex-col relative overflow-hidden bg-slate-50 shadow-2xl border-x">
+                    
+                    {/* Toast Notification đẹp mắt và tinh gọn */}
+                    {toast.show && (
+                        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[400] w-11/12 max-w-sm">
+                            <div className={`p-4 rounded-2xl shadow-xl border flex items-center gap-3 animate-up ${
+                                toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                                toast.type === 'warning' ? 'bg-amber-50 border-amber-200 text-amber-800' :
+                                'bg-rose-50 border-rose-200 text-rose-800'
+                            }`}>
+                                <span className="text-xl">
+                                    {toast.type === 'success' ? '✨' : toast.type === 'warning' ? '⚠️' : '❌'}
+                                </span>
+                                <div className="text-xs font-bold leading-snug">{toast.message}</div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* HEADER */}
                     <header className="px-5 py-4 bg-white flex justify-between items-center z-20 shadow-sm border-b">
                         <div className="flex flex-col">
                             <h1 className="text-lg font-black text-blue-900 uppercase leading-none tracking-tighter">LAN - BÌNH THUẬN</h1>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Lên đơn </span>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Hệ thống Lên đơn và Tư vấn</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <button 
-                                onClick={() => setConsultMode(!consultMode)} 
-                                className={`flex items-center gap-1.5 px-3 py-2 rounded-full transition-all ${consultMode ? 'bg-blue-900 text-white pulse-consult' : 'bg-slate-100 text-slate-400'}`}
+                                onClick={() => {
+                                    setConsultMode(!consultMode);
+                                    showToastMessage(
+                                        !consultMode ? "Đã bật chế độ tư vấn đặc tính sản phẩm!" : "Đã tắt chế độ tư vấn!", 
+                                        "success"
+                                    );
+                                }} 
+                                className={`flex items-center gap-1.5 px-3 py-2 rounded-full transition-all ${consultMode ? 'bg-blue-950 text-white pulse-consult' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'}`}
                             >
                                 <StarIcon />
                                 <span className="text-[10px] font-black uppercase tracking-tighter">{consultMode ? 'ĐANG TƯ VẤN' : 'TƯ VẤN'}</span>
                             </button>
-                            <button onClick={fetchData} className={`p-2 bg-slate-50 rounded-full ${loading ? 'animate-spin' : ''}`}>🔄</button>
+                            <button onClick={fetchData} className={`p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full transition ${loading ? 'animate-spin' : ''}`}>🔄</button>
                         </div>
                     </header>
 
+                    {/* MAIN CONTENT CHUYỂN TAB */}
                     <main className="flex-1 overflow-y-auto p-4 pb-48 no-scrollbar scroll-smooth">
                         {view === 'pos' && (
                             <div className="space-y-4 animate-up">
-                                {/* Tìm kiếm & Thêm Khách hàng */}
+                                {/* Tìm kiếm khách hàng */}
                                 <div className="flex gap-2">
                                     <div className="relative flex-1">
                                         <div className="absolute inset-y-0 left-4 flex items-center text-slate-400"><SearchIcon /></div>
-                                        <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm" placeholder="Tìm tên khách hàng..." value={custSearch} onChange={e => setCustSearch(e.target.value)} />
+                                        <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition" placeholder="Tìm tên khách hàng..." value={custSearch} onChange={e => setCustSearch(e.target.value)} />
                                     </div>
                                     <button 
                                         onClick={() => setShowAddCustomer(true)} 
-                                        title="Thêm khách hàng"
-                                        className="w-14 h-14 bg-blue-900 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow-sm active:scale-95 transition"
+                                        title="Thêm khách hàng mới"
+                                        className="w-14 h-14 bg-blue-900 hover:bg-blue-950 text-white rounded-2xl flex items-center justify-center text-2xl font-black shadow-sm active:scale-95 transition"
                                     >
                                         +
                                     </button>
@@ -325,63 +533,62 @@
                                 {filteredCustomers.length > 0 && (
                                     <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                                         {filteredCustomers.map((c, i) => (
-                                            <button key={i} onClick={() => { setCustomer(c.name); setOrderNote(c.note || ''); setCustSearch(''); }} className="px-4 py-2 bg-blue-900 text-white rounded-full text-[10px] font-bold uppercase shadow-md whitespace-nowrap">{c.name}</button>
+                                            <button key={i} onClick={() => { setCustomer(c.name); setOrderNote(c.note || ''); setCustSearch(''); showToastMessage(`Chọn khách hàng: ${c.name}`); }} className="px-4 py-2 bg-blue-900 text-white rounded-full text-[10px] font-bold uppercase shadow-md whitespace-nowrap hover:bg-blue-950 transition">{c.name}</button>
                                         ))}
                                     </div>
                                 )}
 
-                                <div className="glass-card p-5 border-l-8 border-blue-900 shadow-sm space-y-3">
+                                <div className="glass-card p-5 border-l-8 border-blue-900 shadow-sm space-y-3 bg-white">
                                     <div>
-                                        <span className="text-[10px] font-black text-slate-300 uppercase">Khách hàng</span>
-                                        <input className="w-full font-bold text-xl bg-transparent outline-none text-blue-900 border-b border-slate-100" value={customer} onChange={e => setCustomer(e.target.value)} />
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Khách hàng</span>
+                                        <input className="w-full font-bold text-xl bg-transparent outline-none text-blue-900 border-b border-slate-100 py-1" value={customer} onChange={e => setCustomer(e.target.value)} />
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-black text-slate-300 uppercase">Thông tin ghi chú (Địa chỉ, SĐT...)</span>
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Thông tin giao hàng / Ghi chú</span>
                                         <textarea 
-                                            className="w-full text-xs font-bold text-slate-400 bg-transparent outline-none mt-1 min-h-[60px] resize-none leading-relaxed" 
+                                            className="w-full text-xs font-bold text-slate-500 bg-transparent outline-none mt-1.5 min-h-[60px] resize-none leading-relaxed" 
                                             value={orderNote} 
                                             onChange={e => setOrderNote(e.target.value)} 
-                                            placeholder="Ghi chú thêm thông tin cho đơn hàng này..."
+                                            placeholder="Địa chỉ giao hàng, Số điện thoại hoặc ghi chú chi tiết..."
                                         />
                                     </div>
                                 </div>
 
                                 <div className="space-y-3 pt-2">
-                                    {/* Tiêu đề & Nút Thêm Sản phẩm */}
                                     <div className="flex justify-between items-center px-1">
-                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sản phẩm tại cửa hàng</div>
+                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Danh sách Sản phẩm</div>
                                         <div className="flex items-center gap-2">
-                                            {consultMode && <span className="text-[9px] font-bold text-blue-800 animate-pulse italic">Chế độ xem ưu điểm đang bật</span>}
+                                            {consultMode && <span className="text-[9px] font-bold text-blue-800 animate-pulse italic">Ưu điểm tư vấn đang mở</span>}
                                             <button 
                                                 onClick={() => setShowAddProduct(true)}
-                                                className="flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-950 rounded-full text-[10px] font-black uppercase tracking-tighter border border-blue-200 active:scale-95 transition"
+                                                className="flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-950 rounded-full text-[10px] font-black uppercase tracking-tighter border border-blue-200 hover:bg-blue-100 transition active:scale-95"
                                             >
-                                                + Thêm SP
+                                                + Thêm sản phẩm
                                             </button>
                                         </div>
                                     </div>
                                     
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-4 flex items-center text-slate-400"><SearchIcon /></div>
-                                        <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm border focus:border-blue-200" placeholder="Tìm nhanh sản phẩm..." value={prodSearch} onChange={e => setProdSearch(e.target.value)} />
+                                        <input className="w-full pl-11 pr-4 py-4 glass-card outline-none text-sm font-bold shadow-sm focus:border-blue-400 transition" placeholder="Tìm sản phẩm cần bán..." value={prodSearch} onChange={e => setProdSearch(e.target.value)} />
                                     </div>
                                     
                                     <div className="flex flex-col gap-3">
                                         {filteredProducts.map((p, i) => (
-                                            <button key={i} onClick={() => handleProductClick(p)} className={`glass-card p-4 text-left active:scale-[0.98] transition border flex justify-between items-center group ${consultMode ? 'border-blue-300 bg-blue-50/50' : 'border-transparent'}`}>
+                                            <button key={i} onClick={() => handleProductClick(p)} className={`glass-card p-4 text-left active:scale-[0.98] transition border flex justify-between items-center group hover:border-blue-200 ${consultMode ? 'border-blue-300 bg-blue-50/50' : 'border-transparent'}`}>
                                                 <div className="flex-1 pr-2">
-                                                    <div className="text-sm font-black text-slate-800 uppercase mb-1">{p.name}</div>
-                                                    <div className="flex flex-col gap-1">
+                                                    <div className="text-sm font-black text-slate-800 uppercase mb-1 leading-snug">{p.name}</div>
+                                                    <div className="flex flex-col gap-0.5">
                                                         {(p.TL || p.tl) && <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">📦 {p.TL || p.tl}</div>}
-                                                        <div className="text-lg font-black text-blue-900 italic">{Number(p.price).toLocaleString()}đ</div>
+                                                        <div className="text-base font-black text-blue-900 italic">{(Number(p.price) || 0).toLocaleString()}đ</div>
                                                         {(p.KM || p.khuyenmai || p.ghichu) && (
                                                             <div className="mt-1">
-                                                                <span className="text-[9px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-md border border-red-100 uppercase inline-block">🎁 KM: {p.KM || p.khuyenmai || p.ghichu}</span>
+                                                                <span className="text-[9px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-100 uppercase inline-block">🎁 KM: {p.KM || p.khuyenmai || p.ghichu}</span>
                                                             </div>
                                                         )}
                                                     </div>
                                                 </div>
-                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl font-bold transition-all shadow-inner ${consultMode ? 'bg-blue-900 text-white' : 'bg-blue-50 text-blue-900 group-active:bg-blue-900 group-active:text-white'}`}>
+                                                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl font-bold transition-all shadow-inner shrink-0 ${consultMode ? 'bg-blue-950 text-white' : 'bg-blue-50 text-blue-900 group-active:bg-blue-900 group-active:text-white group-hover:bg-blue-900 group-hover:text-white'}`}>
                                                     {consultMode ? '?' : '+'}
                                                 </div>
                                             </button>
@@ -389,17 +596,18 @@
                                     </div>
                                 </div>
 
+                                {/* GIỎ HÀNG HIỆN TẠI */}
                                 {cart.length > 0 && (
                                     <div className="space-y-2 pt-4 border-t-2 border-dashed border-slate-200">
-                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Giỏ hàng hiện tại ({cart.length})</div>
+                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Giỏ hàng ({cart.length} món)</div>
                                         {cart.map((item, i) => (
-                                            <div key={i} onClick={() => handleEditCartItem(item, i)} className="glass-card p-4 flex justify-between items-center animate-up border-r-4 border-blue-900">
-                                                <div className="flex-1">
-                                                    <div className="text-sm font-bold uppercase">{item.name} <span className="text-blue-900 font-black">x{item.qty}</span></div>
+                                            <div key={i} onClick={() => handleEditCartItem(item, i)} className="glass-card p-4 flex justify-between items-center animate-up border-r-4 border-blue-900 cursor-pointer hover:bg-slate-50 transition">
+                                                <div className="flex-1 pr-2">
+                                                    <div className="text-sm font-bold uppercase text-slate-800">{item.name} <span className="text-blue-900 font-black">x{item.qty}</span></div>
                                                     <div className="text-[10px] font-bold text-slate-400 uppercase">{item.tl}</div>
-                                                    {item.note && <div className="text-[10px] font-bold text-red-500 italic mt-0.5 pre-wrap">📌 {item.note}</div>}
+                                                    {item.note && <div className="text-[10px] font-bold text-rose-600 italic mt-0.5 pre-wrap">📌 {item.note}</div>}
                                                 </div>
-                                                <div className="text-right font-black text-blue-900">{(item.appliedPrice * item.qty).toLocaleString()}đ</div>
+                                                <div className="text-right font-black text-blue-900 shrink-0">{((Number(item.appliedPrice) || 0) * (Number(item.qty) || 0)).toLocaleString()}đ</div>
                                             </div>
                                         ))}
                                         <div ref={cartEndRef} className="h-4"></div>
@@ -408,18 +616,23 @@
                             </div>
                         )}
 
+                        {/* LỊCH SỬ ĐƠN HÀNG */}
                         {view === 'report' && (
                             <div className="space-y-3 animate-up pb-10">
-                                <div className="glass-card p-4 flex justify-between items-center">
-                                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Tổng thu nhập</span>
-                                    <span className="text-xl font-black text-blue-900 italic">{cloudData.sales.reduce((acc, s) => acc + Number(s.total || s['Tổng'] || 0), 0).toLocaleString()}đ</span>
+                                <div className="glass-card p-5 flex justify-between items-center bg-gradient-to-r from-blue-900 to-indigo-900 text-white">
+                                    <div>
+                                        <span className="text-[10px] font-bold uppercase tracking-widest text-blue-200">TỔNG DOANH THU</span>
+                                        <div className="text-2xl font-black tracking-tight">{cloudData.sales.reduce((acc, s) => acc + Number(s.total || s['Tổng'] || 0), 0).toLocaleString()}đ</div>
+                                    </div>
+                                    <div className="text-3xl opacity-80">💰</div>
                                 </div>
+                                <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 px-1">Lịch sử đơn hàng mới nhất</div>
                                 <div className="space-y-3">
-                                    {cloudData.sales.slice().reverse().map((s, i) => (
-                                        <div key={i} onClick={() => handleViewHistory(s)} className="glass-card p-4 flex justify-between items-center active:bg-slate-50">
+                                    {cloudData.sales.map((s, i) => (
+                                        <div key={i} onClick={() => handleViewHistory(s)} className="glass-card p-4 flex justify-between items-center active:bg-slate-100 hover:border-slate-300 cursor-pointer transition">
                                             <div>
-                                                <div className="text-sm font-bold uppercase">{s.customer || s['Khách hàng']}</div>
-                                                <div className="text-[10px] font-medium text-slate-400">{new Date(s.date || s['Ngày']).toLocaleString('vi-VN')}</div>
+                                                <div className="text-sm font-black text-slate-800 uppercase leading-snug">{s.customer || s['Khách hàng']}</div>
+                                                <div className="text-[10px] font-bold text-slate-400 mt-0.5">{new Date(s.date || s['Ngày']).toLocaleString('vi-VN')}</div>
                                             </div>
                                             <div className="text-sm font-black text-blue-900 italic">{(Number(s.total || s['Tổng'])).toLocaleString()}đ</div>
                                         </div>
@@ -428,51 +641,82 @@
                             </div>
                         )}
 
+                        {/* CẤU HÌNH CLOUD */}
                         {view === 'settings' && (
                             <div className="glass-card p-6 space-y-5 animate-up">
-                                <h3 className="font-bold text-lg text-slate-800">Cài đặt kết nối</h3>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Apps Script URL</label>
-                                    <textarea className="w-full p-4 bg-slate-50 border rounded-2xl text-[10px] font-mono outline-none focus:ring-2 ring-blue-100" rows="6" value={sheetUrl} onChange={e => {setSheetUrl(e.target.value); localStorage.setItem('KC_POS_URL', e.target.value)}} />
+                                <div className="border-b pb-3">
+                                    <h3 className="font-black text-lg text-slate-800 uppercase tracking-tight">Cài đặt liên kết</h3>
+                                    <p className="text-slate-400 text-[10px] font-bold uppercase mt-0.5">Liên kết dữ liệu với Google Sheets</p>
                                 </div>
-                                <button onClick={() => {fetchData(); setView('pos');}} className="w-full bg-blue-900 text-white py-4 rounded-2xl font-bold uppercase tracking-widest text-xs active:scale-95 transition shadow-lg">Đồng bộ dữ liệu mới</button>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Apps Script URL</label>
+                                    <textarea 
+                                        className="w-full p-4 bg-slate-50 border rounded-2xl text-[10px] font-mono outline-none focus:ring-2 ring-blue-100 focus:border-blue-400 resize-none transition" 
+                                        rows="5" 
+                                        placeholder="Dán mã Apps Script Web App của bạn tại đây để tự động đồng bộ..."
+                                        value={sheetUrl} 
+                                        onChange={e => {setSheetUrl(e.target.value); localStorage.setItem('KC_POS_URL', e.target.value)}} 
+                                    />
+                                </div>
+                                <button 
+                                    onClick={() => {
+                                        if (sheetUrl) {
+                                            fetchData(); 
+                                            setView('pos');
+                                        } else {
+                                            showToastMessage("Vui lòng dán liên kết Apps Script!", "warning");
+                                        }
+                                    }} 
+                                    className="w-full bg-blue-900 hover:bg-blue-950 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs active:scale-[0.98] transition shadow-lg shadow-blue-900/10"
+                                >
+                                    ĐỒNG BỘ DỮ LIỆU GOOGLE SHEETS
+                                </button>
+                                <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
+                                    <div className="text-[10px] font-bold text-blue-900 uppercase tracking-wider mb-1">💡 Hướng dẫn nhanh</div>
+                                    <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+                                        Hệ thống hoạt động theo cơ chế **Offline-first**, lưu trữ dữ liệu tại máy của bạn và đồng bộ mượt mà hai chiều lên Google Sheets khi có kết nối mạng.
+                                    </p>
+                                </div>
                             </div>
                         )}
                     </main>
 
-                    <nav className="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-xl border-t px-10 py-5 flex justify-around items-center z-50 rounded-t-[32px] shadow-lg">
-                        <button onClick={() => setView('pos')} className={`flex flex-col items-center ${view === 'pos' ? 'active-tab' : 'text-slate-400'}`}><HomeIcon /><span className="text-[9px] font-bold mt-1 uppercase">Bán hàng</span></button>
-                        <button onClick={() => setView('report')} className={`flex flex-col items-center ${view === 'report' ? 'active-tab' : 'text-slate-400'}`}><ChartIcon /><span className="text-[9px] font-bold mt-1 uppercase">Lịch sử</span></button>
-                        <button onClick={() => setView('settings')} className={`flex flex-col items-center ${view === 'settings' ? 'active-tab' : 'text-slate-400'}`}>⚙️<span className="text-[9px] font-bold mt-1 uppercase">Cài đặt</span></button>
+                    {/* FOOTER TAB BAR */}
+                    <nav className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-xl border-t px-8 py-5 flex justify-around items-center z-50 rounded-t-[32px] shadow-lg">
+                        <button onClick={() => setView('pos')} className={`flex flex-col items-center gap-1 transition ${view === 'pos' ? 'active-tab' : 'text-slate-400 hover:text-slate-600'}`}><HomeIcon /><span className="text-[9px] font-black uppercase tracking-wide">Bán hàng</span></button>
+                        <button onClick={() => setView('report')} className={`flex flex-col items-center gap-1 transition ${view === 'report' ? 'active-tab' : 'text-slate-400 hover:text-slate-600'}`}><ChartIcon /><span className="text-[9px] font-black uppercase tracking-wide">Lịch sử</span></button>
+                        <button onClick={() => setView('settings')} className={`flex flex-col items-center gap-1 transition ${view === 'settings' ? 'active-tab' : 'text-slate-400 hover:text-slate-600'}`}><span className="text-xl">⚙️</span><span className="text-[9px] font-black uppercase tracking-wide">Cấu hình</span></button>
                     </nav>
 
+                    {/* NÚT XUẤT BILL NỔI */}
                     {view === 'pos' && cart.length > 0 && !selectingItem && !consultingItem && !showAddCustomer && !showAddProduct && (
                         <div className="fixed bottom-28 inset-x-5 z-40 animate-up">
-                            <button onClick={saveOrder} className="w-full bg-blue-900 text-white p-5 rounded-[24px] shadow-2xl flex justify-between items-center active:scale-95 transition ring-4 ring-white">
+                            <button onClick={saveOrder} className="w-full bg-blue-900 hover:bg-blue-950 text-white p-5 rounded-[24px] shadow-2xl flex justify-between items-center active:scale-95 transition ring-4 ring-white">
                                 <div className="text-left">
                                     <div className="text-[10px] font-bold opacity-60 uppercase tracking-widest">Tổng tiền hóa đơn</div>
-                                    <div className="text-2xl font-black italic">{cart.reduce((acc, i) => acc + (i.appliedPrice * i.qty), 0).toLocaleString()}đ</div>
+                                    <div className="text-2xl font-black italic">{cart.reduce((acc, i) => acc + ((Number(i.appliedPrice) || 0) * (Number(i.qty) || 0)), 0).toLocaleString()}đ</div>
                                 </div>
-                                <div className="bg-white/20 px-6 py-2.5 rounded-full font-bold text-[11px] uppercase tracking-widest">XUẤT BILL ➔</div>
+                                <div className="bg-white/20 px-6 py-2.5 rounded-full font-black text-[11px] uppercase tracking-widest">XUẤT BILL ➔</div>
                             </button>
                         </div>
                     )}
 
-                    {/* MODAL THÊM KHÁCH HÀNG MỚI */}
+                    {}
+                    {/* MODAL: THÊM KHÁCH HÀNG MỚI */}
                     {showAddCustomer && (
                         <div className="fixed inset-0 bg-black/60 z-[130] flex items-end p-4 backdrop-blur-sm">
                             <div className="bg-white w-full max-h-[85vh] overflow-y-auto p-7 rounded-t-[40px] space-y-6 animate-up shadow-2xl no-scrollbar">
                                 <div className="text-center">
-                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Thêm Mới</div>
+                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Tạo mới hồ sơ</div>
                                     <h3 className="text-xl font-black text-slate-800 uppercase">Khách Hàng</h3>
                                 </div>
                                 
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Tên khách hàng (*)</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Họ tên khách hàng (*)</label>
                                         <input 
                                             type="text" 
-                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white transition" 
                                             placeholder="Nhập tên khách hàng..." 
                                             value={newCustName} 
                                             onChange={e => setNewCustName(e.target.value)} 
@@ -481,8 +725,8 @@
                                     <div>
                                         <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ghi chú (Địa chỉ, Số điện thoại...)</label>
                                         <textarea 
-                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300 min-h-[100px] resize-none" 
-                                            placeholder="Địa chỉ giao hàng, SĐT hoặc ghi chú khác..." 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white min-h-[100px] resize-none transition" 
+                                            placeholder="Địa chỉ giao hàng, số điện thoại, ghi nhớ đặc biệt..." 
                                             value={newCustNote} 
                                             onChange={e => setNewCustNote(e.target.value)} 
                                         />
@@ -490,26 +734,26 @@
                                 </div>
 
                                 <div className="flex gap-3 pt-2">
-                                    <button onClick={() => { setShowAddCustomer(false); setNewCustName(''); setNewCustNote(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase">Hủy</button>
+                                    <button onClick={() => { setShowAddCustomer(false); setNewCustName(''); setNewCustNote(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase text-xs tracking-wider">Hủy bỏ</button>
                                     <button 
                                         onClick={handleAddCustomer} 
                                         disabled={!newCustName.trim()}
-                                        className={`flex-[2] py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] shadow-xl transition-all ${newCustName.trim() ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                        className={`flex-[2] py-5 rounded-[24px] font-black uppercase tracking-[0.2em] text-xs shadow-xl transition-all ${newCustName.trim() ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
                                     >
-                                        Xác nhận Thêm
+                                        Đồng ý thêm
                                     </button>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* MODAL THÊM SẢN PHẨM MỚI */}
+                    {/* MODAL: THÊM SẢN PHẨM MỚI */}
                     {showAddProduct && (
                         <div className="fixed inset-0 bg-black/60 z-[130] flex items-end p-4 backdrop-blur-sm">
                             <div className="bg-white w-full max-h-[85vh] overflow-y-auto p-7 rounded-t-[40px] space-y-5 animate-up shadow-2xl no-scrollbar">
                                 <div className="text-center">
-                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Thêm Mới</div>
-                                    <h3 className="text-xl font-black text-slate-800 uppercase">Sản Phẩm</h3>
+                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">Cập nhật sản phẩm</div>
+                                    <h3 className="text-xl font-black text-slate-800 uppercase">Thêm Sản Phẩm</h3>
                                 </div>
                                 
                                 <div className="space-y-4">
@@ -517,7 +761,7 @@
                                         <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Tên sản phẩm (*)</label>
                                         <input 
                                             type="text" 
-                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white transition" 
                                             placeholder="Nhập tên sản phẩm..." 
                                             value={newProdName} 
                                             onChange={e => setNewProdName(e.target.value)} 
@@ -528,7 +772,7 @@
                                             <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Đơn giá (*)</label>
                                             <input 
                                                 type="number" 
-                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white transition" 
                                                 placeholder="Ví dụ: 150000" 
                                                 value={newProdPrice} 
                                                 onChange={e => setNewProdPrice(e.target.value)} 
@@ -538,7 +782,7 @@
                                             <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Trọng lượng (TL)</label>
                                             <input 
                                                 type="text" 
-                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                                className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white transition" 
                                                 placeholder="Ví dụ: Chai 500ml" 
                                                 value={newProdTL} 
                                                 onChange={e => setNewProdTL(e.target.value)} 
@@ -546,20 +790,20 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Khuyến mãi (KM) / Ghi chú nhanh</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Thông tin Khuyến mãi / Ghi chú</label>
                                         <input 
                                             type="text" 
-                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300" 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white transition" 
                                             placeholder="Ví dụ: Mua 5 tặng 1" 
                                             value={newProdKM} 
                                             onChange={e => setNewProdKM(e.target.value)} 
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ưu điểm sản phẩm (Dành cho Chế độ tư vấn)</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ưu điểm nổi trội (Chế độ tư vấn)</label>
                                         <textarea 
-                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-300 min-h-[80px] resize-none" 
-                                            placeholder="Lý do khách hàng nên chọn mua sản phẩm này..." 
+                                            className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-slate-800 border focus:border-blue-400 focus:bg-white min-h-[80px] resize-none transition" 
+                                            placeholder="Lý do khách hàng nên mua sản phẩm này..." 
                                             value={newProdUudiem} 
                                             onChange={e => setNewProdUudiem(e.target.value)} 
                                         />
@@ -567,156 +811,202 @@
                                 </div>
 
                                 <div className="flex gap-3 pt-2">
-                                    <button onClick={() => { setShowAddProduct(false); setNewProdName(''); setNewProdPrice(''); setNewProdTL(''); setNewProdKM(''); setNewProdUudiem(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase">Hủy</button>
+                                    <button onClick={() => { setShowAddProduct(false); setNewProdName(''); setNewProdPrice(''); setNewProdTL(''); setNewProdKM(''); setNewProdUudiem(''); }} className="flex-1 py-5 font-bold text-slate-400 uppercase text-xs tracking-wider">Hủy bỏ</button>
                                     <button 
                                         onClick={handleAddProduct} 
                                         disabled={!newProdName.trim() || !newProdPrice}
-                                        className={`flex-[2] py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] shadow-xl transition-all ${newProdName.trim() && newProdPrice ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                        className={`flex-[2] py-5 rounded-[24px] font-black uppercase tracking-[0.2em] text-xs shadow-xl transition-all ${newProdName.trim() && newProdPrice ? 'bg-blue-900 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
                                     >
-                                        Xác nhận Thêm
+                                        Đồng ý thêm
                                     </button>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* CHI TIẾT TƯ VẤN ƯU ĐIỂM */}
+                    {/* MODAL: CHI TIẾT TƯ VẤN ƯU ĐIỂM SẢN PHẨM */}
                     {consultingItem && (
                         <div className="fixed inset-0 bg-slate-900/60 z-[110] flex items-center justify-center p-6 backdrop-blur-sm">
-                            <div className="bg-white w-full max-w-sm rounded-[40px] p-8 space-y-6 animate-up shadow-2xl border-2 border-blue-900/10">
+                            <div className="bg-white w-full max-w-sm rounded-[40px] p-8 space-y-6 animate-up shadow-2xl border border-slate-100">
                                 <div className="text-center space-y-2">
-                                    <div className="flex justify-center mb-4">
-                                        <div className="p-4 bg-blue-50 rounded-full text-blue-900"><StarIcon /></div>
+                                    <div className="flex justify-center mb-2">
+                                        <div className="p-4 bg-blue-50 text-blue-900 rounded-full"><StarIcon /></div>
                                     </div>
-                                    <div className="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em]">Ưu điểm sản phẩm</div>
-                                    <h3 className="text-2xl font-black text-slate-800 uppercase leading-tight">{consultingItem.name}</h3>
-                                    <div className="text-blue-900 font-black italic text-xl">{Number(consultingItem.price).toLocaleString()}đ</div>
+                                    <div className="text-[10px] font-black text-blue-400 uppercase tracking-[0.25em]">Thông tin nổi bật</div>
+                                    <h3 className="text-xl font-black text-slate-800 uppercase leading-snug">{consultingItem.name}</h3>
+                                    <div className="text-blue-900 font-black italic text-lg">{(Number(consultingItem.price) || 0).toLocaleString()}đ</div>
                                 </div>
                                 
-                                <div className="bg-blue-900 p-6 rounded-[32px] text-white shadow-xl relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 p-4 opacity-10"><StarIcon /></div>
-                                    <div className="text-[10px] font-black text-blue-300 uppercase tracking-widest mb-3">Tại sao nên mua?</div>
-                                    <p className="text-sm font-medium leading-relaxed italic pre-wrap">
-                                        {consultingItem.uudiem || 'Sản phẩm đạt chuẩn chất lượng cao, an toàn cho sức khỏe, thiết kế đẹp và đang là lựa chọn hàng đầu của người tiêu dùng Bình Thuận.'}
+                                <div className="bg-gradient-to-br from-blue-900 to-blue-950 p-6 rounded-[32px] text-white shadow-xl relative overflow-hidden">
+                                    <div className="absolute -top-3 -right-3 p-4 opacity-5"><StarIcon /></div>
+                                    <div className="text-[9px] font-black text-blue-300 uppercase tracking-widest mb-2.5">Ưu điểm thuyết phục khách hàng</div>
+                                    <p className="text-xs font-semibold leading-relaxed italic pre-wrap">
+                                        {consultingItem.uudiem || 'Sản phẩm có nguồn gốc chuẩn gốc Bình Thuận, cam kết đạt chỉ tiêu vệ sinh an toàn thực phẩm xuất sắc và là mẫu bán chạy độc quyền tại shop.'}
                                     </p>
                                 </div>
 
-                                <div className="flex flex-col gap-3 pt-2">
+                                <div className="flex flex-col gap-2 pt-2">
                                     <button 
                                         onClick={() => {
                                             const p = consultingItem;
                                             setConsultingItem(null);
                                             handleSelectItem(p);
                                         }} 
-                                        className="w-full bg-blue-900 text-white py-5 rounded-[24px] font-black uppercase tracking-widest shadow-lg active:scale-95 transition"
+                                        className="w-full bg-blue-900 hover:bg-blue-950 text-white py-4 rounded-[24px] font-black uppercase text-xs tracking-widest shadow-lg active:scale-95 transition"
                                     >
-                                        🛒 Thêm vào đơn hàng
+                                        🛒 Đưa vào giỏ hàng
                                     </button>
                                     <button 
                                         onClick={() => setConsultingItem(null)} 
-                                        className="w-full py-4 font-black text-slate-400 uppercase text-xs tracking-widest"
+                                        className="w-full py-3.5 font-bold text-slate-400 uppercase text-[10px] tracking-widest hover:text-slate-600 transition"
                                     >
-                                        ✕ Để em xem sản phẩm khác
+                                        ✕ Đóng xem tin
                                     </button>
                                 </div>
                             </div>
                         </div>
                     )}
 
-                    {/* NHẬP SỐ LƯỢNG & GHI CHÚ RIÊNG */}
+                    {/* MODAL: SỬA SỐ LƯỢNG & XÓA KHỎI GIỎ */}
                     {selectingItem && (
                         <div className="fixed inset-0 bg-black/60 z-[120] flex items-end p-4 backdrop-blur-sm">
-                            <div className="bg-white w-full p-7 rounded-t-[40px] space-y-6 animate-up shadow-2xl">
+                            <div className="bg-white w-full p-7 rounded-t-[40px] space-y-5 animate-up shadow-2xl">
                                 <div className="text-center">
-                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-2">{selectingItem.name}</div>
-                                    <div className="text-xs text-slate-400 uppercase font-bold">{selectingItem.tl || selectingItem.TL}</div>
+                                    <div className="text-[10px] font-black text-blue-900 uppercase tracking-[0.2em] mb-1">{selectingItem.name}</div>
+                                    <div className="text-xs text-slate-400 uppercase font-black">{selectingItem.tl || selectingItem.TL || 'Mặc định'}</div>
                                 </div>
-                                <div className="flex items-center justify-between bg-slate-50 p-6 rounded-3xl">
-                                    <button onClick={() => setInputQty(Math.max(0.1, parseFloat(inputQty || 1) - 1))} className="w-14 h-14 bg-white rounded-full shadow-lg text-2xl font-bold flex items-center justify-center active:bg-slate-100">-</button>
+                                <div className="flex items-center justify-between bg-slate-50 p-5 rounded-3xl">
+                                    <button onClick={() => setInputQty(Math.max(0.1, parseFloat(inputQty || 1) - 1))} className="w-14 h-14 bg-white hover:bg-slate-100 rounded-full shadow-md text-2xl font-bold flex items-center justify-center active:scale-95 transition">-</button>
                                     <input type="number" className="w-32 bg-transparent text-center text-5xl font-black italic outline-none text-blue-900" value={inputQty} onChange={(e) => setInputQty(e.target.value)} onFocus={(e) => e.target.select()} />
-                                    <button onClick={() => setInputQty(parseFloat(inputQty || 0) + 1)} className="w-14 h-14 bg-white rounded-full shadow-lg text-2xl font-bold flex items-center justify-center active:bg-slate-100">+</button>
+                                    <button onClick={() => setInputQty(parseFloat(inputQty || 0) + 1)} className="w-14 h-14 bg-white hover:bg-slate-100 rounded-full shadow-md text-2xl font-bold flex items-center justify-center active:scale-95 transition">+</button>
                                 </div>
                                 <div className="space-y-1">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase ml-2">Ghi chú riêng cho sản phẩm này</label>
+                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Ghi chú tặng quà / Chiết khấu riêng</label>
                                     <textarea 
-                                        className="w-full p-5 bg-slate-50 rounded-2xl outline-none font-bold text-center italic text-blue-900 border focus:border-blue-300 min-h-[80px] resize-none" 
-                                        placeholder="Khuyến mãi đi kèm hoặc yêu cầu đặc biệt..." 
+                                        className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-bold text-center italic text-blue-900 border focus:border-blue-300 min-h-[70px] resize-none transition text-sm" 
+                                        placeholder="Nhập ghi chú hoặc quà khuyến mãi đi kèm cho riêng món này..." 
                                         value={inputNote} 
                                         onChange={e => setInputNote(e.target.value)} 
                                     />
                                 </div>
+                                
+                                {isEditing && (
+                                    <button 
+                                        onClick={handleRemoveFromCart} 
+                                        className="w-full py-3.5 rounded-[24px] font-black uppercase tracking-wider text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition text-xs flex items-center justify-center gap-1"
+                                    >
+                                        <TrashIcon /> XÓA KHỎI GIỎ HÀNG
+                                    </button>
+                                )}
+
                                 <div className="flex gap-3">
-                                    <button onClick={() => setSelectingItem(null)} className="flex-1 py-5 font-bold text-slate-400 uppercase">Hủy</button>
-                                    <button onClick={handleUpdateCart} className="flex-[2] bg-blue-900 text-white py-5 rounded-[24px] font-bold uppercase tracking-[0.2em] shadow-xl">{isEditing ? 'Cập nhật' : 'Xác nhận mua'}</button>
+                                    <button onClick={() => setSelectingItem(null)} className="flex-1 py-5 font-bold text-slate-400 uppercase text-xs tracking-wider">Hủy bỏ</button>
+                                    <button onClick={handleUpdateCart} className="flex-[2] bg-blue-900 hover:bg-blue-950 text-white py-5 rounded-[24px] font-black uppercase tracking-[0.2em] text-xs shadow-xl transition-all">{isEditing ? 'Cập nhật' : 'Thêm vào giỏ'}</button>
                                 </div>
                             </div>
                         </div>
                     )}
 
+                    {/* MODAL: HIỂN THỊ HÓA ĐƠN VÀ TẢI XUỐNG */}
                     {showBill && (
-                        <div className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-md flex flex-col justify-end">
-                            <div className="bg-white w-full rounded-t-[40px] p-6 space-y-4 animate-up overflow-hidden flex flex-col max-h-[95vh]">
-                                <div className="flex-1 overflow-y-auto rounded-3xl no-scrollbar flex justify-center">
-                                    {billImg ? <img src={billImg} className="max-w-full h-auto shadow-2xl" /> : <div className="h-64 flex items-center justify-center font-black text-blue-900 animate-pulse uppercase tracking-widest text-center">Đang kết xuất hóa đơn...</div>}
+                        <div className="fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex flex-col justify-end">
+                            <div className="bg-white w-full rounded-t-[40px] p-6 space-y-4 animate-up overflow-hidden flex flex-col max-h-[95vh] shadow-2xl">
+                                <div className="text-center pt-2">
+                                    <span className="text-[9px] font-black text-blue-900 bg-blue-50 border border-blue-100 px-3 py-1 rounded-full uppercase tracking-widest inline-block">Hóa Đơn Kỹ Thuật Số</span>
                                 </div>
-                                <button onClick={() => { setShowBill(false); setBillImg(null); if(!previewData){ setCart([]); setCustomer('Khách lẻ'); setOrderNote(''); fetchData(); } setPreviewData(null); }} className="w-full py-5 bg-blue-900 text-white rounded-[24px] font-black uppercase tracking-widest text-xs shadow-xl">Hoàn tất đơn hàng</button>
+                                <div className="flex-1 overflow-y-auto rounded-3xl no-scrollbar flex justify-center bg-slate-100 p-4 border border-slate-200">
+                                    {billImg ? (
+                                        <img src={billImg} className="max-w-full h-auto shadow-xl rounded-2xl border" />
+                                    ) : (
+                                        <div className="h-64 flex flex-col items-center justify-center gap-3 font-black text-blue-900 animate-pulse uppercase tracking-widest text-center text-xs">
+                                            <span className="text-3xl animate-bounce">📋</span>
+                                            <span>Đang tạo ảnh hóa đơn sắc nét...</span>
+                                        </div>
+                                    )}
+                                </div>
+                                
+                                {billImg && (
+                                    <button 
+                                        onClick={downloadInvoiceImg} 
+                                        className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-[24px] font-black uppercase tracking-widest text-xs shadow-xl transition flex items-center justify-center gap-2"
+                                    >
+                                        📥 TẢI ẢNH HÓA ĐƠN (Gửi Khách)
+                                    </button>
+                                )}
+
+                                <button 
+                                    onClick={() => { 
+                                        setShowBill(false); 
+                                        setBillImg(null); 
+                                        if(!previewData){ 
+                                            setCart([]); 
+                                            setCustomer('Khách lẻ tại quầy'); 
+                                            setOrderNote(''); 
+                                            fetchData(); 
+                                        } 
+                                        setPreviewData(null); 
+                                    }} 
+                                    className="w-full py-4.5 bg-blue-900 hover:bg-blue-950 text-white rounded-[24px] font-black uppercase tracking-widest text-xs"
+                                >
+                                    {previewData ? 'Đóng xem lịch sử' : 'Hoàn tất đơn hàng'}
+                                </button>
                             </div>
                         </div>
                     )}
 
-                    {/* PHẦN VẼ HÓA ĐƠN ĐỂ CHỤP ẢNH */}
-                    <div className="fixed -left-[9999px] top-0">
+                    {}
+                    <div className="absolute pointer-events-none opacity-0" style={{ top: 0, left: 0, width: '750px', zIndex: -9999 }}>
                         <div ref={receiptRef} className="bill-container">
                             <div className="text-center mb-6">
-                                <h1 className="text-4xl font-bold bill-navy tracking-widest uppercase">LAN – BÌNH THUẬN</h1>
+                                <h1 className="text-4xl font-black bill-navy tracking-widest uppercase">LAN – BÌNH THUẬN</h1>
                                 <div className="flex justify-center items-center gap-2 bill-navy my-2 opacity-30">
                                     <span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span>
                                 </div>
-                                <h2 className="text-3xl font-bold bill-navy uppercase tracking-widest mb-1">HÓA ĐƠN BÁN HÀNG</h2>
-                                <p className="text-lg font-bold text-slate-500">{previewData ? previewData.id : 'HD' + Date.now().toString().slice(-8)} – {previewData ? previewData.date : new Date().toLocaleString('vi-VN')}</p>
+                                <h2 className="text-2xl font-black bill-navy uppercase tracking-widest mb-1">HÓA ĐƠN BÁN HÀNG</h2>
+                                <p className="text-md font-bold text-slate-500">{previewData ? previewData.id : 'HD' + Date.now().toString().slice(-8)} – {previewData ? previewData.date : new Date().toLocaleString('vi-VN')}</p>
                             </div>
 
-                            <div className="border-t border-dashed border-slate-300 py-6 space-y-2 text-xl font-bold">
-                                <div><span className="bill-navy">Khách hàng:</span> {previewData ? previewData.customer : customer}</div>
-                                <div className="bill-navy">Thông tin chi tiết đơn hàng:</div>
-                                <div className="pl-4 bill-navy italic opacity-80 pre-wrap">
-                                    { (previewData ? previewData.note : orderNote) || "Không ghi chú" }
+                            <div className="border-t-2 border-dashed border-slate-300 py-5 space-y-2 text-md font-bold text-slate-800">
+                                <div><span className="bill-navy font-black uppercase tracking-wider">Khách hàng:</span> {previewData ? previewData.customer : customer}</div>
+                                <div className="bill-navy font-black uppercase tracking-wider">Ghi chú chi tiết:</div>
+                                <div className="pl-4 bill-navy italic opacity-85 pre-wrap text-sm leading-relaxed">
+                                    { (previewData ? previewData.note : orderNote) || "Không có ghi chú thêm." }
                                 </div>
                             </div>
 
-                            <div className="border-t-2 bill-border-navy mt-4">
-                                <div className="flex justify-between py-3 px-2 text-lg font-bold bill-navy border-b bill-border-navy">
-                                    <div className="flex gap-4"><span>SL</span><span>Giá lẻ</span></div>
-                                    <div>Tiền hàng</div>
+                            <div className="border-t-2 bill-border-navy mt-2">
+                                <div className="flex justify-between py-3 px-1 text-sm font-black bill-navy border-b-2 bill-border-navy uppercase tracking-wider">
+                                    <div>Tên mặt hàng sản phẩm</div>
+                                    <div>Thành tiền</div>
                                 </div>
                                 
                                 {(previewData ? previewData.items : cart).map((item, i) => (
-                                    <div key={i} className="py-6 border-b border-dashed border-slate-300">
-                                        <div className="text-2xl font-black uppercase mb-1">{i+1}. {item.name}</div>
-                                        {item.tl && <div className="text-lg font-bold text-slate-500 italic ml-4">({item.tl})</div>}
-                                        <div className="flex justify-between items-end mt-3 ml-4">
-                                            <div className="text-xl font-bold">{item.qty} x {Number(item.appliedPrice).toLocaleString()}</div>
-                                            <div className="text-2xl font-black italic">{(item.appliedPrice * item.qty).toLocaleString()}</div>
+                                    <div key={i} className="py-5 border-b border-dashed border-slate-300">
+                                        <div className="text-lg font-black uppercase mb-1 leading-snug">{i+1}. {item.name}</div>
+                                        {item.tl && <div className="text-sm font-bold text-slate-400 italic ml-4">Đóng gói: {item.tl}</div>}
+                                        <div className="flex justify-between items-end mt-2 ml-4">
+                                            <div className="text-sm font-bold text-slate-600">Số lượng: {item.qty} × {(Number(item.appliedPrice) || 0).toLocaleString()}đ</div>
+                                            <div className="text-lg font-black italic bill-navy">{((Number(item.appliedPrice) || 0) * (Number(item.qty) || 0)).toLocaleString()}đ</div>
                                         </div>
                                         {item.note && (
-                                            <div className="text-lg font-bold text-red-600 italic ml-4 mt-2 bg-red-50 p-2 rounded border border-red-100 pre-wrap">
-                                                🎁 {item.note}
+                                            <div className="text-sm font-bold text-rose-700 italic ml-4 mt-2 bg-rose-50 p-2 rounded-xl border border-rose-100 pre-wrap">
+                                                🎁 Quà tặng/Ghi chú: {item.note}
                                             </div>
                                         )}
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="flex justify-between items-center mt-10 py-6 border-t-4 bill-border-navy">
-                                <span className="text-3xl font-black bill-navy uppercase tracking-widest">Tổng tiền </span>
-                                <span className="text-4xl font-black bill-navy italic">
-                                    {Number(previewData ? previewData.total : cart.reduce((acc, i) => acc + (i.appliedPrice * i.qty), 0)).toLocaleString()}đ
+                            <div className="flex justify-between items-center mt-8 py-5 border-t-2 bill-border-navy">
+                                <span className="text-xl font-black bill-navy uppercase tracking-wider">Tổng cộng thanh toán</span>
+                                <span className="text-3xl font-black bill-navy italic">
+                                    {Number(previewData ? previewData.total : cart.reduce((acc, i) => acc + ((Number(i.appliedPrice) || 0) * (Number(i.qty) || 0)), 0)).toLocaleString()}đ
                                 </span>
                             </div>
 
-                            <div className="mt-16 text-center space-y-6">
-                                <div className="text-2xl font-black bill-navy uppercase tracking-[0.2em]">Cảm ơn quý khách đã tin tưởng!<br/>Hẹn sớm gặp lại</div>
-                                <div className="text-3xl bill-navy">♡</div>
+                            <div className="mt-12 text-center space-y-4">
+                                <div className="text-lg font-black bill-navy uppercase tracking-[0.15em] leading-relaxed">Cảm ơn quý khách đã tin tưởng sản phẩm!<br/>Hẹn sớm gặp lại quý khách</div>
+                                <div className="text-xl bill-navy">♡</div>
                                 <div className="flex justify-center items-center gap-2 bill-navy opacity-30">
                                     <span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span><span>❀</span><span>—</span>
                                 </div>
@@ -724,10 +1014,17 @@
                         </div>
                     </div>
 
-                    {loading && <div className="fixed inset-0 bg-white/60 z-[300] flex items-center justify-center font-black text-blue-900 animate-pulse uppercase tracking-[0.2em]">Đang đồng bộ...</div>}
+                    {/* HIỆU ỨNG TẢI TRANG */}
+                    {loading && (
+                        <div className="fixed inset-0 bg-white/70 z-[300] flex flex-col gap-3 items-center justify-center">
+                            <div className="w-10 h-10 border-4 border-blue-900 border-t-transparent rounded-full animate-spin"></div>
+                            <div className="font-black text-blue-900 uppercase text-[10px] tracking-widest">Đang kết nối dữ liệu...</div>
+                        </div>
+                    )}
                 </div>
             );
         }
+        
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
